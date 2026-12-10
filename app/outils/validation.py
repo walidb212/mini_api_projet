@@ -10,3 +10,24 @@ def email_valide(email: str) -> bool:
 
 def code_postal(code: str) -> bool:
     return len(code) == 5 and code.isascii() and code.isdigit()
+
+
+def mdp_robuste(mdp: str) -> bool:
+    """Vrai si le mot de passe fait au moins 8 caractères et contient
+    une minuscule, une majuscule, un chiffre et un caractère spécial."""
+    if len(mdp) < 8:
+        return False
+    a_minuscule = False
+    a_majuscule = False
+    a_chiffre = False
+    a_special = False
+    for c in mdp:
+        if c.islower():
+            a_minuscule = True
+        elif c.isupper():
+            a_majuscule = True
+        elif c.isdigit():
+            a_chiffre = True
+        elif not c.isalnum():
+            a_special = True
+    return a_minuscule and a_majuscule and a_chiffre and a_special

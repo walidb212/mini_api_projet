@@ -1,4 +1,4 @@
-from app.outils.validation import code_postal, email_valide
+from app.outils.validation import code_postal, email_valide, mdp_robuste
 
 
 def test_email_valide_normal():
@@ -35,3 +35,20 @@ def test_code_postal_erreur():
     assert code_postal("7500a") is False
     assert code_postal("75 01") is False
     assert code_postal("") is False
+
+
+def test_mdp_robuste_normal():
+    assert mdp_robuste("Soleil#2026") is True
+
+
+def test_mdp_robuste_limite():
+    assert mdp_robuste("Abcde1!x") is True
+    assert mdp_robuste("Abcd1!x") is False
+
+
+def test_mdp_robuste_erreur():
+    assert mdp_robuste("") is False
+    assert mdp_robuste("soleil#2026") is False
+    assert mdp_robuste("SOLEIL#2026") is False
+    assert mdp_robuste("Soleil#abcd") is False
+    assert mdp_robuste("Soleil20260") is False
