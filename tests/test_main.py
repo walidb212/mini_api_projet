@@ -191,3 +191,14 @@ def test_route_est_premier():
     reponse = client.get("/est_premier/17")
     assert reponse.status_code == 200
     assert reponse.json()["est_premier"] is True
+
+
+def test_route_mdp_robuste_erreur_ne_renvoie_pas_le_mdp():
+    reponse = client.post("/mdp_robuste", json={"mdp": ["Secret#123"]})
+    assert reponse.status_code == 422
+    assert "Secret#123" not in reponse.text
+
+
+def test_route_mdp_robuste_caractere_special():
+    reponse = client.post("/mdp_robuste", json={"mdp": "Soleil 2026"})
+    assert reponse.json() == {"robuste": True}

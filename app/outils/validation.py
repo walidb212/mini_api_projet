@@ -14,7 +14,12 @@ def code_postal(code: str) -> bool:
 
 def mdp_robuste(mdp: str) -> bool:
     """Vrai si le mot de passe fait au moins 8 caractères et contient
-    une minuscule, une majuscule, un chiffre et un caractère spécial."""
+    une minuscule, une majuscule, un chiffre et un caractère spécial.
+
+    Caractère spécial : tout caractère qui n'est ni une lettre ni un chiffre
+    (ponctuation, symbole, espace). Les lettres accentuées comptent comme
+    des lettres.
+    """
     if len(mdp) < 8:
         return False
     a_minuscule = False
