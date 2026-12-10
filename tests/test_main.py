@@ -147,3 +147,58 @@ def test_route_pgcd():
 def test_route_pgcd_erreur():
     reponse = client.get("/pgcd/0/0")
     assert reponse.status_code == 400
+
+
+def test_route_mdp_robuste():
+    reponse = client.post("/mdp_robuste", json={"mdp": "Soleil#2026"})
+    assert reponse.status_code == 200
+    assert reponse.json() == {"robuste": True}
+
+
+def test_route_mdp_robuste_faible():
+    reponse = client.post("/mdp_robuste", json={"mdp": "soleil"})
+    assert reponse.status_code == 200
+    assert reponse.json() == {"robuste": False}
+
+
+def test_route_mdp_robuste_corps_manquant():
+    reponse = client.post("/mdp_robuste")
+    assert reponse.status_code == 422
+
+
+def test_route_mdp_robuste_refuse_get():
+    reponse = client.get("/mdp_robuste")
+    assert reponse.status_code == 405
+
+
+def test_route_factorielle():
+    reponse = client.get("/factorielle/5")
+    assert reponse.status_code == 200
+    assert reponse.json() == {"n": 5, "factorielle": 120}
+
+
+def test_route_factorielle_negatif():
+    reponse = client.get("/factorielle/-1")
+    assert reponse.status_code == 400
+
+
+def test_route_factorielle_pas_un_entier():
+    reponse = client.get("/factorielle/abc")
+    assert reponse.status_code == 422
+
+
+def test_route_est_premier():
+    reponse = client.get("/est_premier/17")
+    assert reponse.status_code == 200
+    assert reponse.json()["est_premier"] is True
+
+
+def test_route_mdp_robuste_erreur_ne_renvoie_pas_le_mdp():
+    reponse = client.post("/mdp_robuste", json={"mdp": ["Secret#123"]})
+    assert reponse.status_code == 422
+    assert "Secret#123" not in reponse.text
+
+
+def test_route_mdp_robuste_caractere_special():
+    reponse = client.post("/mdp_robuste", json={"mdp": "Soleil 2026"})
+    assert reponse.json() == {"robuste": True}

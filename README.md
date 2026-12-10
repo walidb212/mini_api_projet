@@ -61,6 +61,8 @@ curl "http://localhost:8000/factorielle/5"
 # {"n": 5, "factorielle": 120}
 ```
 
+> ⚠️ Changement de contrat : `factorielle`, `est_premier` et `pgcd` attendent des entiers. Un paramètre non entier (`/factorielle/abc`) renvoie désormais **422** (avant : 400). Une valeur entière invalide (`/factorielle/-1`) renvoie toujours **400**.
+
 **Est premier**
 ```bash
 curl "http://localhost:8000/est_premier/17"
@@ -107,6 +109,15 @@ curl "http://localhost:8000/code_postal/75001"
 # {"code": "75001", "valide": true}
 ```
 
+**Mot de passe robuste** (au moins 8 caractères, une minuscule, une majuscule, un chiffre et un caractère spécial, c'est-à-dire tout caractère qui n'est ni une lettre ni un chiffre : ponctuation, symbole, espace)
+
+Le mot de passe est envoyé en `POST` dans le corps JSON, jamais dans l'URL (qui finit dans les logs et l'historique). Il n'est renvoyé ni dans la réponse, ni dans les erreurs 422 (le champ `input` de FastAPI est retiré).
+
+```bash
+curl -X POST "http://localhost:8000/mdp_robuste"   -H "Content-Type: application/json"   -d '{"mdp": "Soleil#2026"}'
+# {"robuste": true}
+```
+
 ### Texte
 
 **Inverse texte**
@@ -126,6 +137,18 @@ curl "http://localhost:8000/compter_voyelles?texte=école"
 curl "http://localhost:8000/est_palindrome?texte=kayak"
 # {"texte": "kayak", "est_palindrome": true}
 ```
+
+## Structure
+
+```
+app/
+├── main.py          # assemble l'application (routeurs + gestionnaire d'erreurs)
+├── erreurs.py       # gestionnaire global : toute ValueError devient une réponse 400
+├── outils/          # fonctions métier (math, texte, convert, validation)
+└── routeurs/        # un APIRouter par module
+```
+
+Les fonctions métier lèvent une `ValueError` en cas d'entrée invalide : les routes ne l'attrapent pas, le gestionnaire global la transforme en 400. Les paramètres mal typés (ex. `/factorielle/abc`) sont rejetés par FastAPI en 422.
 
 ## Tests
 
